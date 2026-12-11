@@ -57,6 +57,8 @@ export interface PixelCity {
   setNight(value: number): void;
   /** 0–1 audio energy, smoothed internally; gently brightens lit windows and stirs the water. */
   setEnergy(value: number): void;
+  /** Stops the animation on the current frame (the page's pause button). */
+  setPaused(value: boolean): void;
   dispose(): void;
 }
 
@@ -243,6 +245,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
   let lastCssSize = '';
   let running = false;
   let visible = true;
+  let paused = false;
   let lastFrame = 0;
   let nextRipple = 0;
   let lastRippleAt = { x: -99, y: -99, t: 0 };
@@ -292,7 +295,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
 
   // --- Ripples -----------------------------------------------------------
   const addRipple = (clientX: number, clientY: number, strength: number) => {
-    if (reducedMotion) return;
+    if (reducedMotion || paused) return;
     const rect = canvas.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * gridW;
     const y = ((clientY - rect.top) / rect.height) * GRID_HEIGHT;
@@ -321,7 +324,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     render();
   };
   const updateRunning = () => {
-    const shouldRun = !reducedMotion && visible && document.visibilityState === 'visible';
+    const shouldRun = !reducedMotion && !paused && visible && document.visibilityState === 'visible';
     if (shouldRun === running) return;
     running = shouldRun;
     lastFrame = 0;
@@ -362,6 +365,10 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     setNight(value) {
       uNight.value = Math.min(1, Math.max(0, value));
       if (!running) render();
+    },
+    setPaused(value) {
+      paused = value;
+      updateRunning();
     },
     setEnergy(value) {
       energyTarget = reducedMotion ? 0 : Math.min(1, Math.max(0, value));

@@ -176,11 +176,14 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
   .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
   .crumbs li { display: flex; align-items: center; color: var(--text-weak); }
   .crumbs li + li::before { content: '/' / ''; margin-inline: var(--xs); color: var(--stroke-strong); }
-  .crumbs a { display: inline-flex; align-items: center; min-height: var(--target); }
+  .crumbs a { position: relative; display: inline-flex; align-items: center; min-height: var(--target); }
+  /* "Work" is narrower than a 48px target: widen the tap area, not the layout. */
+  .crumbs a::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--xxs)); min-width: var(--target); }
   .head { display: flex; flex-direction: column; gap: var(--s); padding-block: var(--s) var(--xl); max-width: 880px; }
   .head-links { display: flex; flex-wrap: wrap; gap: var(--s); margin-top: var(--xs); }
   .jump { display: inline-flex; align-self: flex-start; align-items: center; gap: var(--xs); min-height: var(--target); }
-  h1 { font-size: clamp(37px, 4.2vw, 54px); line-height: 1.18; letter-spacing: -0.025em; }
+  h1 { font-size: var(--text-3xl); line-height: var(--lh-3xl); letter-spacing: -0.025em; }
+  @media (min-width: 600px) { h1 { font-size: var(--text-4xl); line-height: var(--lh-4xl); } }
   .summary { max-width: 720px; margin-top: var(--xs); font-size: var(--text-lg); line-height: var(--lh-lg); }
 
   .facts {
@@ -200,22 +203,22 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
     .toc { display: block; position: sticky; top: var(--m); }
   }
   .toc p { font-size: var(--text-sm); line-height: var(--lh-sm); margin-bottom: var(--xs); }
-  .toc ul { list-style: none; margin: 0 0 0 -12px; padding: 0; }
+  .toc ul { list-style: none; margin: 0 0 0 calc(-1 * var(--pill-x)); padding: 0; }
   .toc a {
     display: flex;
     align-items: center;
     min-height: var(--target);
-    padding: 0 12px;
-    border-radius: 10px;
+    padding: 0 var(--pill-x);
+    border-radius: var(--radius-full);
     color: var(--text-weak);
     text-decoration: none;
   }
   .toc a:hover { background: var(--fill-hover); color: var(--text-strong); }
   .toc a[aria-current] { color: var(--text-strong); font-weight: 700; }
 
-  /* Text stays at a readable 40–80 characters; figures get the full column. */
+  /* Text stays under 80 characters a line (about 73 on average at 640px); figures get the full column. */
   .prose { flex: 1 1 560px; max-width: 960px; min-width: 0; }
-  .prose > :global(*:not(figure, section)) { max-width: 720px; }
+  .prose > :global(*:not(figure, section)) { max-width: 640px; }
   .prose :global(h2) {
     font-size: var(--text-2xl);
     line-height: var(--lh-2xl);
@@ -259,10 +262,12 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
     width: 100%;
     height: auto;
     border-radius: var(--radius-m);
-    border: 1px solid var(--stroke-weak);
   }
+  /* A faint edge drawn inside the image, so pale screenshots keep their shape without a border adding size. */
+  .prose :global(figure img),
+  .prose :global(figure video:not(:focus-visible)) { outline: 1px solid var(--image-edge); outline-offset: -1px; }
   .prose :global(figcaption) {
-    max-width: 720px;
+    max-width: 640px;
     margin-top: var(--s);
     color: var(--text-weak);
     font-size: var(--text-sm);
@@ -304,9 +309,11 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--m);
   }
+  /* A single board takes the whole row instead of leaving half of it empty. */
+  .prose :global(.metrics:not(:has(.metric + .metric))) { grid-template-columns: 1fr; }
+  @media (max-width: 559px) { .prose :global(.metrics) { grid-template-columns: 1fr; } }
   /* A metrics strip right under the cover: the business impact before anything else. */
   .prose :global(.metrics.lead) { margin-top: 0; }
-  @media (max-width: 559px) { .prose :global(.metrics) { grid-template-columns: 1fr; } }
   .prose :global(.metrics figcaption) { grid-column: 1 / -1; margin-top: 0; }
   .prose :global(.metric) {
     display: flex;
@@ -332,7 +339,7 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
     width: calc(var(--fs) * 0.828);
     height: calc(var(--fs) * 1.125);
     font-size: calc(var(--fs) * 0.9);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: var(--grey-950);
     color: var(--cream-50);
     white-space: pre;
@@ -355,39 +362,6 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
   }
   .prose :global(.metric-label) { margin: 0; font-weight: 700; }
 
-  /* Final / Wireframe toggle: plain radio buttons, so it works without JavaScript. */
-  .prose :global(.compare-toggle) {
-    display: inline-flex;
-    gap: 4px;
-    margin: 0 0 var(--s);
-    padding: 4px;
-    border: 0;
-    border-radius: 14px;
-    background: var(--fill);
-  }
-  .prose :global(.compare-toggle label) {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 var(--s);
-    border-radius: 10px;
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-  .prose :global(.compare-toggle label::after) { content: ''; position: absolute; inset: -4px 0; } /* 48px target */
-  .prose :global(.compare-toggle input) { position: absolute; opacity: 0; pointer-events: none; }
-  .prose :global(.compare-toggle label:hover) { background: var(--fill-hover); }
-  .prose :global(.compare-toggle label:has(input:checked)) {
-    background: #fff;
-    font-weight: 700;
-    box-shadow: 0 1px 2px rgb(31 31 36 / 0.12);
-  }
-  .prose :global(.compare-toggle label:has(input:focus-visible)) { outline: 3px solid var(--brand); outline-offset: 2px; }
-  .prose :global(.compare .is-wireframe),
-  .prose :global(.compare:has(input[value='wireframe']:checked) .is-final) { display: none; }
-  .prose :global(.compare:has(input[value='wireframe']:checked) .is-wireframe) { display: block; }
-
   .next {
     display: flex;
     flex-wrap: wrap;
@@ -401,6 +375,7 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
   }
   .next:hover { color: var(--text-strong); }
   .next-text { display: flex; flex-direction: column; gap: var(--xs); }
-  .next-title { font-size: clamp(26px, 3vw, 37px); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+  .next-title { font-size: var(--text-xl); line-height: var(--lh-xl); font-weight: 700; letter-spacing: -0.02em; }
+  @media (min-width: 600px) { .next-title { font-size: var(--text-3xl); line-height: var(--lh-3xl); } }
   .next:hover .next-title { text-decoration: underline; text-underline-offset: 6px; }
 </style>
