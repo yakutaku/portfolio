@@ -93,6 +93,8 @@ Another round of customer interviews showed that the “nice-to-have” steps li
 
 ## Build
 
+### Build some, borrow the rest
+
 With a lean team, we couldn't build everything from scratch. We also weren't willing to drop our design standards for an out-of-the-box tool. So we split the work. We built custom flows for setup-heavy tasks (connecting Slack, inviting teammates) and used Pendo for in-product learning, restyled to match our design system. Getting Pendo (circa 2021) to match our color, type, and element targeting 1:1 was a test of patience.
 
 Pendo saved us weeks of engineering time, but our engineering manager still worried onboarding would stall the roadmap. Thankfully, the projected conversion lift brought him on board.
@@ -167,7 +169,9 @@ Our bet held up: shorter, role-based onboarding got new teams up to speed twice 
 
 Okta acquired us in Q3 2021 for ~$79M, and their leadership called out our onboarding as especially strong compared to other SaaS products. Unfortunately, atSpoke was sunset a few months later.
 
-## What I'd do differently
+## Reflection
+
+### What I'd do differently
 
 **Choose tools for the long run, not the launch:** Pendo saved us weeks up front, but its element targeting was unreliable, and support calls and emails kept pulling me off other projects. WalkMe cost more, but it was more flexible around element targeting and had a better technical support team.
 

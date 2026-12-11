@@ -46,6 +46,7 @@
   --text-2xl: 31px; --lh-2xl: 40px;
   --text-3xl: 37px; --lh-3xl: 44px;
   --text-4xl: 45px; --lh-4xl: 56px;
+  --text-display: 64px; --lh-display: 72px; /* the home claim only */
 
   /* Space */
   --xxs: 4px; --xs: 8px; --s: 16px; --m: 24px; --l: 32px; --xl: 48px; --xxl: 80px;

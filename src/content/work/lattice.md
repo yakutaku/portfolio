@@ -119,6 +119,8 @@ Another designer on our team led the final visual design while I focused on wire
 
 ## What we cut
 
+### What (did not) spark joy
+
 - **Grouping by product suite (performance, engagement, growth):** Tech debt made it hard, and card sorting already told us people think in tasks.
 - **Collapsible sections:** An extra click for power users on every visit, and not cheap to build.
 - **Pinned favorites:** Expensive (and bookmarks already did the job).
