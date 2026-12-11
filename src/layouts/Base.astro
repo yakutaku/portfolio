@@ -86,8 +86,8 @@ const isCurrent = (href: string) =>
   nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin: 0 -12px;
+    gap: var(--xxs);
+    margin: 0 calc(-1 * var(--pill-x));
     padding: 0;
     list-style: none;
   }
@@ -95,8 +95,8 @@ const isCurrent = (href: string) =>
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
-    padding: 0 12px;
-    border-radius: 999px;
+    padding: 0 var(--pill-x);
+    border-radius: var(--radius-full);
     color: var(--text-strong);
     text-decoration: none;
   }

@@ -51,10 +51,10 @@ const hasAudio = audio.files.length > 0;
         </button>
       )
     }
-    <!-- On phones the knob is small, so a full-width slider mirrors it. -->
-    <label class="phone-slider">
+    <!-- A plain slider mirrors the knob, so City size works with a click or tap, not only a drag. -->
+    <label class="size-slider">
       <span>City size</span>
-      <input type="range" min="0" max="100" step="0.1" value="50" data-phone-size />
+      <input type="range" min="0" max="100" step="0.1" value="50" data-size-slider />
     </label>
     {
       hasAudio && (
@@ -84,7 +84,7 @@ const hasAudio = audio.files.length > 0;
     const frame = root.querySelector<HTMLElement>('[data-plugin]')!;
     const knob = root.querySelector<HTMLElement>('[data-knob]')!;
     const bypass = root.querySelector<HTMLButtonElement>('[data-bypass]')!;
-    const phoneSize = root.querySelector<HTMLInputElement>('[data-phone-size]')!;
+    const sizeSlider = root.querySelector<HTMLInputElement>('[data-size-slider]')!;
     const play = root.querySelector<HTMLButtonElement>('[data-play]');
     const playLabel = root.querySelector<HTMLElement>('[data-play-label]');
     const error = root.querySelector<HTMLElement>('[data-error]')!;
@@ -92,7 +92,7 @@ const hasAudio = audio.files.length > 0;
     const hintSwitch = root.querySelector<HTMLElement>('[data-hint-switch]')!;
     const dismiss = (hint: HTMLElement) => hint.classList.add('is-dismissed');
     for (const type of ['pointerdown', 'keydown', 'wheel']) knob.addEventListener(type, () => dismiss(hintKnob));
-    phoneSize.addEventListener('input', () => dismiss(hintKnob));
+    sizeSlider.addEventListener('input', () => dismiss(hintKnob));
     bypass.addEventListener('click', () => dismiss(hintSwitch));
 
     // State lives here so the controls work before (or without) the drawn editor.
@@ -105,7 +105,7 @@ const hasAudio = audio.files.length > 0;
       const text = `${value.toFixed(1)}%`;
       knob.setAttribute('aria-valuenow', String(value));
       knob.setAttribute('aria-valuetext', text);
-      phoneSize.value = String(value);
+      sizeSlider.value = String(value);
       bypass.setAttribute('aria-pressed', String(bypassed));
     };
     const setValue = (next: number, glide = false) => {
@@ -184,7 +184,7 @@ const hasAudio = audio.files.length > 0;
       el.addEventListener('pointerleave', () => { if (editor) { editor.hover = null; editor.press = null; editor.invalidate(); } });
     }
 
-    phoneSize.addEventListener('input', () => setValue(phoneSize.valueAsNumber));
+    sizeSlider.addEventListener('input', () => setValue(sizeSlider.valueAsNumber));
 
     // --- Load the drawn editor only when the demo is close to the screen
     const start = async () => {
@@ -256,7 +256,7 @@ const hasAudio = audio.files.length > 0;
   .plugin {
     position: relative;
     aspect-ratio: 768 / 416;
-    border-radius: 14px;
+    border-radius: 14px; /* matches the plugin's own window art, not a UI token */
     overflow: hidden;
     box-shadow: 0 1px 2px rgb(31 31 36 / 0.12), 0 12px 32px rgb(31 31 36 / 0.16);
     touch-action: pan-y;
@@ -301,6 +301,8 @@ const hasAudio = audio.files.length > 0;
     border-radius: 12px;
     cursor: pointer;
   }
+  /* Small screens shrink the drawn controls: keep at least a 48px tap area around each. */
+  .hit::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--target)) / 2)); }
   .hit:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
   /* Hints sit under the plugin, centred on the control they describe (plugin coordinates, as % of 768). */
@@ -308,13 +310,13 @@ const hasAudio = audio.files.length > 0;
   .hint {
     position: absolute;
     top: 6px;
-    padding: 2px 10px;
+    padding: 2px var(--pill-x);
     border: 1px solid var(--stroke-weak);
-    border-radius: 999px;
-    background: #fff;
+    border-radius: var(--radius-full);
+    background: var(--white);
     color: var(--text-weak);
-    font-size: 14px;
-    line-height: 22px;
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
     white-space: nowrap;
     transition: opacity 200ms ease-out, visibility 0s;
   }
@@ -325,7 +327,7 @@ const hasAudio = audio.files.length > 0;
     left: calc(50% - 4px);
     width: 8px;
     height: 8px;
-    background: #fff;
+    background: var(--white);
     border-top: 1px solid var(--stroke-weak);
     border-left: 1px solid var(--stroke-weak);
     transform: rotate(45deg);
@@ -342,15 +344,17 @@ const hasAudio = audio.files.length > 0;
   .play .icon-pause, .play[aria-pressed='true'] .icon-play { display: none; }
   .play[aria-pressed='true'] .icon-pause { display: block; }
 
-  .phone-slider { display: none; }
+  .size-slider { display: flex; align-items: center; gap: var(--s); flex: 1 1 240px; max-width: 360px; font-weight: 700; }
+  .size-slider span { flex: none; }
+  .size-slider input { flex: 1; min-width: 0; height: var(--target); margin: 0; accent-color: var(--brand); cursor: pointer; }
   @media (max-width: 599px) {
     .play { width: 100%; }
-    .phone-slider { display: flex; flex-direction: column; gap: 4px; width: 100%; font-weight: 700; }
-    .phone-slider input { width: 100%; height: var(--target); margin: 0; accent-color: var(--brand); }
+    .size-slider { flex-direction: column; align-items: stretch; gap: var(--xxs); max-width: none; width: 100%; }
+    .size-slider input { flex: none; width: 100%; }
   }
 
   /* .controls raises specificity above the case study's paragraph margin, which pushed the note up. */
   .controls .note { display: flex; align-items: center; gap: var(--xs); margin: 0; font-size: var(--text-sm); line-height: var(--lh-sm); }
   .controls .note svg { flex: none; }
-  .error { margin: 0; color: #b42318; font-size: var(--text-sm); line-height: var(--lh-sm); }
+  .error { margin: 0; color: var(--error); font-size: var(--text-sm); line-height: var(--lh-sm); }
 </style>

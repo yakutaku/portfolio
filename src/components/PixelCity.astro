@@ -25,6 +25,16 @@ const { id, height, citySize = 0.5, scrollNight = false, hint, label } = Astro.p
 >
   <img class="poster" src="/city-poster.png" alt="" width="384" height="140" decoding="async" fetchpriority="high" />
   {hint && <span class="hint" aria-hidden="true">{hint}</span>}
+  <!-- WCAG 2.2.2: anything that keeps moving gets a way to stop it. Shown once the live scene runs. -->
+  <button class="motion-toggle" type="button" aria-label="Pause animation" data-motion-toggle hidden>
+    <svg class="icon-pause" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <rect x="5" y="4" width="3.5" height="12" rx="1" />
+      <rect x="11.5" y="4" width="3.5" height="12" rx="1" />
+    </svg>
+    <svg class="icon-play" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path d="M6 4l10 6-10 6z" />
+    </svg>
+  </button>
 </div>
 
 <script>
@@ -50,6 +60,7 @@ const { id, height, citySize = 0.5, scrollNight = false, hint, label } = Astro.p
           el.classList.add('is-live');
           el.dataset.backend = city.backend;
           if (el.hasAttribute('data-scroll-night')) bindScrollNight(el, city);
+          bindMotionToggle(el, city);
           resolve(city);
         } catch (error) {
           console.warn('Pixel city unavailable, keeping the poster.', error);
@@ -74,6 +85,29 @@ const { id, height, citySize = 0.5, scrollNight = false, hint, label } = Astro.p
       }
     }, { passive: true });
     update();
+  }
+
+  // The pause choice is remembered per browser. Storage can be blocked, so it's best effort.
+  const PAUSE_KEY = 'pixel-city-paused';
+  const readPaused = () => { try { return localStorage.getItem(PAUSE_KEY) === '1'; } catch { return false; } };
+  const writePaused = (value: boolean) => { try { localStorage.setItem(PAUSE_KEY, value ? '1' : '0'); } catch {} };
+
+  function bindMotionToggle(el: HTMLElement, city: PixelCity) {
+    const button = el.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+    // With reduced motion the scene never animates, so there's nothing to pause.
+    if (!button || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const apply = (paused: boolean) => {
+      city.setPaused(paused);
+      button.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+      button.classList.toggle('is-paused', paused);
+    };
+    apply(readPaused());
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const paused = !button.classList.contains('is-paused');
+      apply(paused);
+      writePaused(paused);
+    });
   }
 
   for (const el of document.querySelectorAll<CityElement>('[data-pixel-city]')) start(el);
@@ -102,14 +136,40 @@ const { id, height, citySize = 0.5, scrollNight = false, hint, label } = Astro.p
   @media (prefers-reduced-motion: reduce) {
     .city :global(canvas) { transition: none; }
   }
+  .motion-toggle {
+    position: absolute;
+    z-index: 1;
+    right: var(--gutter);
+    bottom: var(--s);
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    padding: 0;
+    border: 1px solid var(--stroke-weak);
+    border-radius: var(--radius-full);
+    background: var(--white);
+    color: var(--text-strong);
+    cursor: pointer;
+    transition: transform var(--press-time) ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .motion-toggle[hidden] { display: none; }
+  .motion-toggle:hover { background: linear-gradient(var(--fill-hover), var(--fill-hover)) var(--white); }
+  .motion-toggle:active { transform: var(--press); }
+  .motion-toggle .icon-play, .motion-toggle.is-paused .icon-pause { display: none; }
+  .motion-toggle.is-paused .icon-play { display: block; }
+  /* A right-pointing triangle carries its weight on the left: nudge it right to look centred. */
+  .motion-toggle .icon-play { transform: translateX(1px); }
+  @media (prefers-reduced-motion: reduce) { .motion-toggle { transition: none; } .motion-toggle:active { transform: none; } }
   .hint {
     position: absolute;
     z-index: 1;
     right: var(--gutter);
     bottom: var(--m);
     padding: var(--xs) var(--s);
-    border-radius: 999px;
-    background: #fff;
+    border-radius: var(--radius-full);
+    background: var(--white);
     color: var(--text-strong);
     font-size: var(--text-sm);
     line-height: var(--lh-sm);

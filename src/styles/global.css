@@ -8,8 +8,10 @@
   --grey-700: #5c5c66; /* text weak, 6.3:1 */
   --grey-500: #85858f; /* stroke strong, 3.5:1 */
   --grey-200: #e4e1da;
-  --grey-100: #f2f0ea;
+  --grey-100: #f0eee7; /* 1.11:1 on --bg, so cards read as cards */
   --cream-50: #fbfaf7;
+  --white: #fff;
+  --red-700: #b42318;
 
   /* Pastels: surfaces and art only, never text or controls */
   --lilac: #e3d9ff;
@@ -32,6 +34,8 @@
   --fill: var(--grey-100);
   --fill-hover: rgb(31 31 36 / 0.05);
   --fill-press: rgb(31 31 36 / 0.1);
+  --error: var(--red-700);
+  --image-edge: rgb(31 31 36 / 0.1); /* faint inner edge on screenshots */
 
   /* Type */
   --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -44,12 +48,14 @@
   --text-4xl: 45px; --lh-4xl: 56px;
 
   /* Space */
-  --xs: 8px; --s: 16px; --m: 24px; --l: 32px; --xl: 48px; --xxl: 80px;
+  --xxs: 4px; --xs: 8px; --s: 16px; --m: 24px; --l: 32px; --xl: 48px; --xxl: 80px;
   --gutter: clamp(16px, 5.5vw, 80px);
   --max: 1440px;
 
-  --radius-s: 12px; --radius-m: 16px; --radius-l: 24px;
+  --radius-xs: 6px; --radius-s: 12px; --radius-m: 16px; --radius-l: 24px; --radius-full: 999px;
   --target: 48px;
+  --pill-x: 12px; /* horizontal padding inside pill links */
+  --press: scale(0.97); --press-time: 100ms;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -69,7 +75,7 @@ p { text-wrap: pretty; }
 
 a { color: var(--brand); text-decoration: underline; text-underline-offset: 4px; }
 a:hover { color: var(--brand-hover); text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: var(--radius-xs); }
 
 .container { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
 .weak { color: var(--text-weak); }
@@ -81,9 +87,9 @@ a:hover { color: var(--brand-hover); text-decoration-thickness: 2px; }
 .skip-link:focus { top: var(--s); }
 
 .tag {
-  display: inline-block; padding: 2px var(--xs); border-radius: 6px;
+  display: inline-block; padding: 2px var(--xs); border-radius: var(--radius-xs);
   background: var(--lemon); color: var(--text-strong);
-  font-size: 14px; line-height: 20px; font-weight: 700;
+  font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: 700;
 }
 
 /* Buttons: primary, secondary, tertiary (Practical UI ch. 7) */
@@ -91,17 +97,23 @@ a:hover { color: var(--brand-hover); text-decoration-thickness: 2px; }
   display: inline-flex; align-items: center; justify-content: center; gap: var(--xs);
   min-height: var(--target); padding: 0 var(--m); border-radius: var(--radius-s);
   font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: transform var(--press-time) ease-out;
+  -webkit-tap-highlight-color: transparent;
 }
-.btn-primary { background: var(--brand); color: #fff; border: 0; }
-.btn-primary:hover { background: var(--brand-hover); color: #fff; text-decoration: none; }
+/* A leading icon carries its own air, so that side gets a little less padding. */
+.btn:has(> svg:first-child) { padding-left: calc(var(--m) - var(--xxs)); }
+.btn:active { transform: var(--press); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
+.btn-primary { background: var(--brand); color: var(--white); border: 0; }
+.btn-primary:hover { background: var(--brand-hover); color: var(--white); text-decoration: none; }
 .btn-primary:active { filter: brightness(0.85); }
 .btn-secondary { background: transparent; color: var(--brand); border: 1.5px solid var(--brand); }
 .btn-secondary:hover { background: var(--fill-hover); color: var(--brand); text-decoration: none; }
 .btn-secondary:active { background: var(--fill-press); }
 @media (max-width: 599px) { .btn-stack { flex-direction: column; } .btn-stack .btn { width: 100%; } }
 
-.stripes { display: grid; gap: 4px; padding-top: 4px; }
-.stripes span { display: block; height: 4px; }
+.stripes { display: grid; gap: var(--xxs); padding-top: var(--xxs); }
+.stripes span { display: block; height: var(--xxs); }
 .stripes span:nth-child(1) { background: var(--stripe-1); }
 .stripes span:nth-child(2) { background: var(--stripe-2); }
 .stripes span:nth-child(3) { background: var(--stripe-3); }
