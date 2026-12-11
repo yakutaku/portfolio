@@ -15,12 +15,10 @@ const { home } = site;
   <div class="stripes" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <div class="container">
-    <section class="intro" aria-labelledby="name">
-      <h1 id="name" class="name">{site.name}</h1>
-      <div class="intro-row">
-        <p class="headline">{home.headline}</p>
-        {home.intro && <p class="lede weak">{home.intro}</p>}
-      </div>
+    <!-- The claim leads; the header and the URL already carry the name. -->
+    <section class="intro" aria-labelledby="claim">
+      <h1 id="claim" class="claim">{home.headline}</h1>
+      {home.intro && <p class="lede weak">{home.intro}</p>}
     </section>
 
     <section class="work" aria-labelledby="work-heading">
@@ -54,28 +52,16 @@ const { home } = site;
 
 <style>
   .intro { padding-block: var(--xl) var(--xxl); }
-  .name {
-    font-size: clamp(56px, 12vw, 176px);
-    line-height: 0.92;
-    letter-spacing: -0.035em;
-    overflow-wrap: anywhere;
-    /* Optical alignment: the J's hook sticks out left of its stem, so at this size the
-       stem looks indented. Hanging the hook into the margin lines the stem up with the
-       text below. Tune this one value by eye. */
-    margin-left: -0.12em;
+  .claim {
+    max-width: 1040px;
+    font-size: var(--text-3xl);
+    line-height: var(--lh-3xl);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
-  .intro-row { display: flex; flex-wrap: wrap; gap: var(--m) var(--l); margin-top: var(--xl); }
-  .headline {
-    flex: 1 1 440px;
-    max-width: 640px;
-    font-size: var(--text-xl);
-    line-height: var(--lh-xl);
-    text-wrap: balance; /* even lines, no lone "like an instrument" tail */
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  @media (min-width: 600px) { .headline { font-size: var(--text-3xl); line-height: var(--lh-3xl); } }
-  .lede { flex: 1 1 440px; max-width: 600px; font-size: var(--text-lg); line-height: var(--lh-lg); }
+  @media (min-width: 600px) { .claim { font-size: var(--text-4xl); line-height: var(--lh-4xl); } }
+  @media (min-width: 1000px) { .claim { font-size: var(--text-display); line-height: var(--lh-display); } }
+  .lede { max-width: 600px; margin-top: var(--m); font-size: var(--text-lg); line-height: var(--lh-lg); }
 
   /* A quiet label, like the case study eyebrows, so the project titles under it lead. */
   .section-heading { font-size: var(--text-md); line-height: var(--lh-md); color: var(--text-weak); margin-bottom: var(--m); }
@@ -92,7 +78,7 @@ const { home } = site;
     text-decoration: none;
   }
   .work-row:hover { color: var(--text-strong); }
-  /* The whole row is one link, so hover lights up the whole row: a soft panel, a blue title, the arrow nudges. */
+  /* The whole row is one link: hover shows a soft panel and turns the title (and arrow) blue. Nothing moves. */
   .work-row { position: relative; isolation: isolate; }
   .work-row::before {
     content: '';
@@ -116,22 +102,16 @@ const { home } = site;
   .work-row > :global(.cover) {
     flex: 1 1 360px;
     max-width: 560px;
-    transition: transform 200ms ease-out;
-  }
-  .work-row:hover > :global(.cover) { transform: translateY(-4px); }
-  @media (prefers-reduced-motion: reduce) {
-    .work-row > :global(.cover) { transition: none; }
-    .work-row:hover > :global(.cover) { transform: none; }
   }
   .cover-tag { position: absolute; left: var(--s); top: var(--s); }
   .work-text { flex: 1 1 360px; display: flex; flex-direction: column; gap: var(--xs); }
   .meta { font-size: var(--text-sm); line-height: var(--lh-sm); }
   .work-text h3 { font-size: var(--text-lg); line-height: var(--lh-lg); letter-spacing: -0.01em; }
   @media (min-width: 600px) { .work-text h3 { font-size: var(--text-2xl); line-height: var(--lh-2xl); } }
-  /* A quiet arrow instead of a "Read" link: the whole row is the link. It brightens and nudges on hover. */
-  .arrow { margin-top: var(--xs); color: var(--stroke-strong); transition: transform 200ms ease-out, color 200ms ease-out; }
-  .work-row:hover .arrow,
-  .work-row:focus-visible .arrow { color: var(--brand); transform: translateX(6px); }
-  @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } .work-row:hover .arrow, .work-row:focus-visible .arrow { transform: none; } }
+  /* A quiet arrow instead of a "Read" link: the whole row is the link. It turns blue with the title. */
+  .arrow { margin-top: var(--xs); color: var(--stroke-strong); transition: color 200ms ease-out; }
+  @media (hover: hover) { .work-row:hover .arrow { color: var(--brand); } }
+  .work-row:focus-visible .arrow { color: var(--brand); }
+  @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
 
 </style>
