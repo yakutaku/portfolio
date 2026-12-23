@@ -104,7 +104,7 @@ function wave(t0: number, gridW: number, ripple: Ripple): Act {
 
 function surf(t0: number, gridW: number, ripple: Ripple): Act {
   const DUR = 8;
-  const BOARD_BOTTOM = 21; // the board's lowest row in the sprite cell, plus one
+  const BOARD_BOTTOM = 22; // the hull sits on the surface; the fin stays under it
   const row = HORIZON + 30; // closer to the viewer than the jumps
   let lastWake = -1;
 
