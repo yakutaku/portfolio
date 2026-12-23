@@ -1,6 +1,7 @@
 // Real-time pixel city: WebGPU with automatic WebGL2 fallback (three.js WebGPURenderer + TSL).
 // The city is drawn once on the CPU; the shader regrades it for time of day and
 // renders the water (reflection shimmer, sun glint, pointer ripples) every frame.
+// Now and then a dolphin jumps (see dolphin.ts).
 
 import * as THREE from 'three/webgpu';
 import {
@@ -32,10 +33,18 @@ import {
   vec4,
 } from 'three/tsl';
 import { CLASS_STEP, Cls, GRID_HEIGHT, HORIZON, SKY_HEX, SKY_STOPS, drawCity, layoutFor, type CityLayout } from './city';
+import { DOLPHIN_FRAMES, DOLPHIN_SIZE, dolphinAtlas } from './dolphin';
 
 const MAX_GRID_WIDTH = 1024;
 const RIPPLE_COUNT = 6;
 const WATER_ROWS = GRID_HEIGHT - HORIZON;
+const DOLPHIN_COUNT = 2; // one jumper, sometimes a friend right behind
+
+// Jumps are rare on purpose: a small reward for lingering, not a loop to watch.
+const FIRST_JUMP = [4, 7]; // seconds after the scene starts
+const JUMP_GAP = [20, 40]; // seconds between jumps
+const PAIR_CHANCE = 0.25;
+const between = ([lo, hi]: number[]) => lo + Math.random() * (hi - lo);
 
 export interface PixelCityOptions {
   /** 0–1, BigCity's City size. Default 0.5. */
@@ -120,6 +129,16 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
   const uSunR = uniform(34);
   const rippleData = Array.from({ length: RIPPLE_COUNT }, () => new THREE.Vector4(0, 0, -100, 0));
   const uRipples = uniformArray(rippleData, 'vec4');
+
+  // Dolphins: sprite atlas plus, per dolphin, (left, top, frame * 2 + mirrored, water row). Water row < 0 = hidden.
+  const dolphinTexture = new THREE.DataTexture(dolphinAtlas(), DOLPHIN_SIZE * DOLPHIN_FRAMES.length, DOLPHIN_SIZE, THREE.RGBAFormat, THREE.UnsignedByteType);
+  dolphinTexture.magFilter = THREE.NearestFilter;
+  dolphinTexture.minFilter = THREE.NearestFilter;
+  dolphinTexture.generateMipmaps = false;
+  dolphinTexture.needsUpdate = true;
+  const dolphinSprite = texture(dolphinTexture);
+  const dolphinData = Array.from({ length: DOLPHIN_COUNT }, () => new THREE.Vector4(0, 0, 0, -1));
+  const uDolphins = uniformArray(dolphinData, 'vec4');
 
   // Turns one city texel into its final colour for the current time of day.
   const grade = Fn(([texel, gx, gy]: [any, any, any]) => {
@@ -227,6 +246,30 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
       out.assign(mix(surface, glintColour, glint));
     });
 
+    // Dolphins sit in front of everything, and only the part above their water row shows,
+    // so they rise out of the surface and dive back into it.
+    for (let i = 0; i < DOLPHIN_COUNT; i++) {
+      const d = uDolphins.element(i) as any;
+      const lx = gx.sub(d.x);
+      const ly = gy.sub(d.y);
+      const mirrored = mod(d.z, 2);
+      const frame = floor(d.z.div(2));
+      const sx = select(mirrored.greaterThan(0.5), float(DOLPHIN_SIZE - 1).sub(lx), lx);
+      const inside = step(0, lx).mul(step(lx, DOLPHIN_SIZE - 1)).mul(step(0, ly)).mul(step(ly, DOLPHIN_SIZE - 1))
+        .mul(step(gy.add(1), d.w)) // above the surface
+        .mul(step(0, d.w)); // active
+      const texel = dolphinSprite.load(ivec2(
+        int(frame.mul(DOLPHIN_SIZE).add(clamp(sx, 0, DOLPHIN_SIZE - 1))),
+        int(clamp(ly, 0, DOLPHIN_SIZE - 1)),
+      )) as any;
+      const cls = round(texel.r.mul(255 / 50));
+      const colour = select(cls.equal(1), mix(col('#6A60B8'), col('#3A3478'), uNight),
+        select(cls.equal(2), mix(col('#958CDB'), col('#5A549C'), uNight),
+        select(cls.equal(3), mix(col('#F1ECFC'), col('#A49CD8'), uNight),
+        select(cls.equal(4), mix(col('#26244F'), col('#14122E'), uNight), mix(col('#2E2A63'), col('#161433'), uNight)))));
+      out.assign(mix(out, colour, inside.mul(step(0.5, cls))));
+    }
+
     return vec4(out, 1);
   })();
 
@@ -301,12 +344,53 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     const y = ((clientY - rect.top) / rect.height) * GRID_HEIGHT;
     if (y < 0 || y > GRID_HEIGHT) return;
     const waterY = Math.max(y, HORIZON + 4); // taps on the city ripple the water just below it
+    rippleAt(x, waterY, strength);
+  };
+  function rippleAt(x: number, waterY: number, strength: number) {
     const now = uTime.value;
     const moved = Math.hypot(x - lastRippleAt.x, waterY - lastRippleAt.y);
     if (strength < 1 && (now - lastRippleAt.t < 0.09 || moved < 3)) return;
     lastRippleAt = { x, y: waterY, t: now };
     rippleData[nextRipple].set(x, waterY, now, strength);
     nextRipple = (nextRipple + 1) % RIPPLE_COUNT;
+  }
+
+  // --- Dolphins ----------------------------------------------------------
+  interface Jump { start: number; x0: number; row: number; dir: 1 | -1; dist: number; height: number; dur: number; splashed: boolean; landed: boolean }
+  const jumps: (Jump | null)[] = Array(DOLPHIN_COUNT).fill(null);
+  let nextJumpAt = between(FIRST_JUMP);
+
+  const startJumps = (t: number) => {
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const dist = 26 + Math.random() * 8;
+    const x0 = dir === 1 ? 16 + Math.random() * (gridW - dist - 32) : dist + 16 + Math.random() * (gridW - dist - 32);
+    const row = HORIZON + 8 + Math.round(Math.random() * 18); // stays in the middle of the water
+    const base = { x0, row, dir, dist, height: 14 + Math.random() * 5, dur: 1.4 + Math.random() * 0.3, splashed: false, landed: false } as const;
+    jumps[0] = { ...base, start: t };
+    jumps[1] = Math.random() < PAIR_CHANCE ? { ...base, start: t + 0.35, x0: x0 - dir * 10, row: row + 2 } : null;
+    rippleAt(x0, row, 1.2);
+  };
+
+  const updateDolphins = (t: number) => {
+    if (t >= nextJumpAt && jumps.every((j) => !j)) startJumps(t);
+    jumps.forEach((jump, i) => {
+      const data = dolphinData[i];
+      if (!jump) { data.w = -1; return; }
+      const u = (t - jump.start) / jump.dur;
+      if (u < 0) { data.w = -1; return; }
+      if (u >= 1) {
+        jumps[i] = null;
+        data.w = -1;
+        if (jumps.every((j) => !j)) nextJumpAt = t + between(JUMP_GAP);
+        return;
+      }
+      if (i > 0 && u < 0.05 && !jump.splashed) { rippleAt(jump.x0, jump.row, 0.9); jump.splashed = true; }
+      if (u > 0.85 && !jump.landed) { rippleAt(jump.x0 + jump.dir * jump.dist, jump.row, 1.4); jump.landed = true; }
+      const cx = jump.x0 + jump.dir * jump.dist * u;
+      const cy = jump.row + 4 - jump.height * 4 * u * (1 - u); // starts and ends just under the surface
+      const frame = u < 0.38 ? 0 : u < 0.62 ? 1 : 2;
+      data.set(Math.round(cx - DOLPHIN_SIZE / 2), Math.round(cy - DOLPHIN_SIZE / 2), frame * 2 + (jump.dir < 0 ? 1 : 0), jump.row);
+    });
   };
   const onPointerMove = (e: PointerEvent) => addRipple(e.clientX, e.clientY, 0.45);
   const onPointerDown = (e: PointerEvent) => addRipple(e.clientX, e.clientY, 1.6);
@@ -318,6 +402,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     const dt = lastFrame ? Math.min((ms - lastFrame) / 1000, 0.1) : 0;
     lastFrame = ms;
     uTime.value += dt;
+    updateDolphins(uTime.value);
     // Smooth the audio input: quick attack, slow release, so beats swell instead of flash.
     const tau = energyTarget > uEnergy.value ? 0.06 : 0.45;
     uEnergy.value += (energyTarget - uEnergy.value) * (1 - Math.exp(-dt / tau));
@@ -340,6 +425,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     geometry.dispose();
     material.dispose();
     cityTexture.dispose();
+    dolphinTexture.dispose();
     renderer.dispose();
     canvas.remove();
     throw error;
@@ -385,6 +471,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
       geometry.dispose();
       material.dispose();
       cityTexture.dispose();
+      dolphinTexture.dispose();
       renderer.dispose();
       canvas.remove();
     },
