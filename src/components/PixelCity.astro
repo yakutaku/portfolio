@@ -23,7 +23,7 @@ const { id, height, citySize = 0.5, scrollNight = false, hint, label } = Astro.p
   role={label ? 'img' : undefined}
   aria-label={label}
 >
-  <img class="poster" src="/city-poster.png" alt="" width="384" height="140" decoding="async" fetchpriority="high" />
+  <img class="poster" src="/city-poster.png" alt="" width="384" height="132" decoding="async" fetchpriority="high" />
   {hint && <span class="hint" aria-hidden="true">{hint}</span>}
   <!-- WCAG 2.2.2: anything that keeps moving gets a way to stop it. Shown once the live scene runs. -->
   <button class="motion-toggle" type="button" aria-label="Pause animation" data-motion-toggle hidden>

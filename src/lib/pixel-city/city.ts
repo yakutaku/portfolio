@@ -2,7 +2,7 @@
 // Each texel stores an sRGB colour plus a material class in alpha,
 // so the shader can regrade the scene (sunset → night) without redrawing it.
 
-export const GRID_HEIGHT = 140; // total rows, sky + water
+export const GRID_HEIGHT = 132; // total rows, sky + water (40 rows of water)
 export const HORIZON = 92; // rows of sky/city; water fills the rest
 
 export const Cls = {
