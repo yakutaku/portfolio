@@ -40,11 +40,12 @@ const easeOutBack = (u: number) => {
 function jump(t0: number, gridW: number, ripple: Ripple): Act {
   const dir = Math.random() < 0.5 ? 1 : -1;
   const dist = 26 + Math.random() * 8;
-  const height = 14 + Math.random() * 5;
+  const height = 12 + Math.random() * 4;
   const dur = 1.4 + Math.random() * 0.3;
   const room = Math.max(0, gridW - dist - 32);
   const x0 = dir === 1 ? 16 + Math.random() * room : gridW - 16 - Math.random() * room;
-  const row = HORIZON + 8 + Math.round(Math.random() * 18); // the middle of the water
+  // Deep enough that even the top of the arc stays in front of the water, not the buildings.
+  const row = HORIZON + Math.ceil(height) + 6 + Math.round(Math.random() * 10);
   const riders = [{ start: t0, x0, row, out: false, in: false }];
   if (Math.random() < PAIR_CHANCE) riders.push({ start: t0 + 0.35, x0: x0 - dir * 10, row: row + 2, out: false, in: false });
 
