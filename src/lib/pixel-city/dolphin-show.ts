@@ -76,7 +76,8 @@ function wave(t0: number, gridW: number, ripple: Ripple): Act {
   const LIFT = 20; // rows of the sprite above water while waving: up on its tail, only the flukes under
   const mirrored = Math.random() < 0.5;
   const x = gridW * (0.25 + Math.random() * 0.5);
-  const row = HORIZON + 12 + Math.round(Math.random() * 8);
+  // Low enough that the head stays in front of the water, not the buildings, so the face reads.
+  const row = HORIZON + LIFT + 6 + Math.round(Math.random() * 6);
   let lastChurn = 0;
   let sank = false;
   ripple(x, row, 1.3);
