@@ -101,11 +101,12 @@ export class BigCityPlayer {
     const lower = Math.min(Math.floor(position), last - 1);
     const t = position - Math.max(lower, 0);
     this.gains.forEach((gain, i) => {
-      // Equal-power crossfade keeps loudness steady between two renders.
+      // Linear (equal-gain) crossfade. The renders are the same loop at different settings,
+      // so they're correlated: an equal-power fade would bump loudness ~3 dB between steps.
       let target = 0;
       if (last === 0) target = 1;
-      else if (i === lower) target = Math.cos((t * Math.PI) / 2);
-      else if (i === lower + 1) target = Math.sin((t * Math.PI) / 2);
+      else if (i === lower) target = 1 - t;
+      else if (i === lower + 1) target = t;
       if (immediate) gain.gain.value = target;
       else gain.gain.setTargetAtTime(target, this.ctx!.currentTime, 0.03);
     });

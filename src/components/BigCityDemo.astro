@@ -39,7 +39,7 @@ const hasAudio = audio.files.length > 0;
   <div class="controls">
     {
       hasAudio && (
-        <button class="btn btn-primary play" type="button" aria-pressed="false" data-play>
+        <button class="btn btn-primary play" type="button" data-play>
           <svg class="icon-play" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="M6 4l10 6-10 6z" />
           </svg>
@@ -213,7 +213,9 @@ const hasAudio = audio.files.length > 0;
 
     // --- Audio
     const setPlaying = (on: boolean) => {
-      play!.setAttribute('aria-pressed', String(on));
+      // The label names the action ("Play demo" / "Pause demo"), so no aria-pressed:
+      // both together would announce "Pause demo, pressed".
+      play!.toggleAttribute('data-playing', on);
       playLabel!.textContent = on ? 'Pause demo' : 'Play demo';
     };
     play?.addEventListener('click', async () => {
@@ -341,8 +343,8 @@ const hasAudio = audio.files.length > 0;
   }
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s) var(--m); }
-  .play .icon-pause, .play[aria-pressed='true'] .icon-play { display: none; }
-  .play[aria-pressed='true'] .icon-pause { display: block; }
+  .play .icon-pause, .play[data-playing] .icon-play { display: none; }
+  .play[data-playing] .icon-pause { display: block; }
 
   .size-slider { display: flex; align-items: center; gap: var(--s); flex: 1 1 240px; max-width: 360px; font-weight: 700; }
   .size-slider span { flex: none; }

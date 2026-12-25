@@ -151,23 +151,31 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
     }, { threshold: 0.6 }).observe(board);
   }
 
-  // Highlight the section being read in the table of contents.
-  const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]),
-  );
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        for (const a of links.values()) a.removeAttribute('aria-current');
-        links.get(entry.target.id)?.setAttribute('aria-current', 'true');
-      }
-    },
-    { rootMargin: '0px 0px -70% 0px' },
-  );
-  for (const id of links.keys()) {
-    const heading = document.getElementById(id);
-    if (heading) observer.observe(heading);
+  // Highlight the section being read in the table of contents: the last heading above the
+  // reading line (30% down the screen), or none while you're still above the first one.
+  // Recomputed on every scroll, so it stays right scrolling up as well as down.
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const sections = tocLinks
+    .map((a) => ({ a, heading: document.getElementById(a.hash.slice(1)) }))
+    .filter((s): s is { a: HTMLAnchorElement; heading: HTMLElement } => s.heading !== null);
+  let tocQueued = false;
+  const updateToc = () => {
+    tocQueued = false;
+    const line = innerHeight * 0.3;
+    let current: HTMLAnchorElement | null = null;
+    for (const { a, heading } of sections) if (heading.getBoundingClientRect().top <= line) current = a;
+    // At the very bottom the last heading may never reach the line, so the last section wins.
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1].a;
+    for (const a of tocLinks) {
+      if (a === current) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  if (sections.length) {
+    addEventListener('scroll', () => { if (!tocQueued) { tocQueued = true; requestAnimationFrame(updateToc); } }, { passive: true });
+    // Images loading above the fold can move headings without a scroll, so recheck when the page resizes too.
+    new ResizeObserver(() => updateToc()).observe(document.body);
+    updateToc();
   }
 </script>
 
