@@ -18,7 +18,7 @@ My design portfolio: three case studies and a playable demo of BigCity, a one-kn
 
 ## How it was built
 
-Designed in Figma and built with Claude Code. I made the design and product decisions, chose the stack, wrote the copy, and reviewed every change on the live site before it shipped. Claude Code wrote most of the implementation, which is why most commits are authored by Claude.
+Designed in Figma and built with Claude Code. I made the design and product decisions, chose the stack, wrote the copy, and reviewed every change on the live site before it shipped. Claude Code wrote most of the implementation, so every commit credits it as a co-author.
 
 ## Run it
 

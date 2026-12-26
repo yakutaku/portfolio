@@ -1,16 +1,15 @@
 // Everything personal lives here, so copy and links change in one place.
-// Bracketed values are placeholders for you to replace.
 
 export const site = {
   name: 'Jonathan Day',
-  title: 'Designer',
+  title: 'Product designer',
   url: 'https://jonathanday.vercel.app',
   /** Shown in search results and link previews. */
   description: 'I design and build software that feels like an instrument',
   email: 'jyday@proton.me',
   links: {
     linkedin: 'https://www.linkedin.com/in/-jonathanday/',
-    /** Add your artist URL to show the Spotify link. */
+    /** Empty hides the Spotify link. */
     spotify: '',
     gumroad: 'https://sunshoweraudio.gumroad.com/l/bigcity',
     github: 'https://github.com/yakutaku',
@@ -18,14 +17,14 @@ export const site = {
   home: {
     headline: 'I design and build software that feels like an instrument',
     /** Optional line beside the headline; leave empty to hide it. */
-    intro: '',
+    intro: 'Product designer for complex B2B tools, from research to code.',
   },
   bigcityDemo: {
     body: 'Why read more about BigCity when you can just play with it instead – try it out below!',
     howTo: 'Press Play, drag the knob, then flip the switch to compare.',
     /**
      * One loop per City size step, all the same length and start point.
-     * Each file is padded with `padSeconds` of wrapped audio on both ends (see README).
+     * Each file is padded with `padSeconds` of wrapped audio on both ends, so the loop point never clicks.
      * Leave `files` empty to show the visual-only demo.
      */
     audio: {

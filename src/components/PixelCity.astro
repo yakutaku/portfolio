@@ -42,9 +42,11 @@ const { id, height, citySize = 0.5, scrollNight = false, hint, label } = Astro.p
 
   type CityElement = HTMLElement & { pixelCity?: Promise<PixelCity | null> };
 
+  // With Save-Data or reduced motion, the poster already shows everything the scene would,
+  // so skip downloading the 3D library at all.
   const canRun = () => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    return !connection?.saveData;
+    return !connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   };
 
   const whenIdle = (fn: () => void) =>

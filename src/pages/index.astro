@@ -61,12 +61,12 @@ const { home } = site;
   }
   @media (min-width: 600px) { .claim { font-size: var(--text-4xl); line-height: var(--lh-4xl); } }
   @media (min-width: 1000px) { .claim { font-size: var(--text-display); line-height: var(--lh-display); } }
-  .lede { max-width: 600px; margin-top: var(--m); font-size: var(--text-lg); line-height: var(--lh-lg); }
+  .lede { max-width: 600px; margin-top: var(--m); font-size: var(--text-lg); line-height: var(--lh-lg); text-wrap: balance; }
 
   /* A quiet label, like the case study eyebrows, so the project titles under it lead. */
   .section-heading { font-size: var(--text-md); line-height: var(--lh-md); color: var(--text-weak); margin-bottom: var(--m); }
   .work { padding-bottom: var(--xxl); }
-  .work-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--stroke-weak); }
+  .work-list { list-style: none; margin: 0; padding: 0; } /* Contact's top rule closes the list */
   .work-row {
     display: flex;
     flex-wrap: wrap;
@@ -96,7 +96,9 @@ const { home } = site;
     .work-row:hover::before { opacity: 1; }
     .work-row:hover h3 { color: var(--brand); }
   }
-  .work-row:focus-visible::before { opacity: 1; }
+  /* The focus ring draws on the panel, so it has the panel's shape instead of a box around the row. */
+  .work-row:focus-visible { outline: none; }
+  .work-row:focus-visible::before { opacity: 1; outline: 3px solid var(--brand); outline-offset: 3px; }
   .work-row:focus-visible h3 { color: var(--brand); }
   @media (prefers-reduced-motion: reduce) { .work-row::before, .work-row h3 { transition: none; } }
   .work-row > :global(.cover) {
@@ -104,6 +106,8 @@ const { home } = site;
     max-width: 560px;
   }
   .cover-tag { position: absolute; left: var(--s); top: var(--s); }
+  /* On phones the cover's wordmark sits top-left, so the tag moves to the bottom. */
+  @media (max-width: 599px) { .cover-tag { top: auto; bottom: var(--s); } }
   .work-text { flex: 1 1 360px; display: flex; flex-direction: column; gap: var(--xs); }
   .meta { font-size: var(--text-sm); line-height: var(--lh-sm); }
   .work-text h3 { font-size: var(--text-lg); line-height: var(--lh-lg); letter-spacing: -0.01em; }

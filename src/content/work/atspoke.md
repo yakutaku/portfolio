@@ -3,7 +3,7 @@ title: "Crafting onboarding for an AI-powered IT platform"
 client: "atSpoke (acquired by Okta)"
 years: "2020 – 22"
 role: "Designer + PM"
-team: "Me (in-product onboarding design), 1 designer (integrations setup), 1 tech lead, 3 engineers"
+team: "Me (research, flows, copy, in-product design + PM), 1 designer (integrations setup), 1 tech lead, 3 engineers"
 timeline: "3 months (Jan – Mar 2021)"
 tldr: "I designed and shipped self-serve onboarding that cut onboarding time in half and took free-to-paid conversion from near zero to 16% for people who finished it."
 order: 1
@@ -104,7 +104,7 @@ Pendo saved us weeks of engineering time, but our engineering manager still worr
   <figcaption>The in-product guidance spec, written so Pendo's guides matched our design system 1:1.</figcaption>
 </figure>
 
-Another designer on our team owned the setup flows. I led research, strategy, flows, copy, and designed the in-product experience.
+I led research, strategy, flows, copy, and designed the in-product experience.
 
 <figure>
   <img src="/work/atspoke/s4-voice.webp" alt="Example lines from the onboarding copy spec, each with its writing rule." width="1920" height="699" loading="lazy" decoding="async">

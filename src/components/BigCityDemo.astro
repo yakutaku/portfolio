@@ -47,14 +47,20 @@ const hasAudio = audio.files.length > 0;
             <rect x="5" y="4" width="3.5" height="12" rx="1" />
             <rect x="11.5" y="4" width="3.5" height="12" rx="1" />
           </svg>
-          <span data-play-label>Play demo</span>
+          <!-- All three labels share one grid cell, so the button keeps the widest label's width. -->
+          <span class="play-labels">
+            <span data-play-label>Play demo</span>
+            <span class="play-sizer" aria-hidden="true">Pause demo</span>
+            <span class="play-sizer" aria-hidden="true">Loading…</span>
+          </span>
         </button>
       )
     }
-    <!-- A plain slider mirrors the knob, so City size works with a click or tap, not only a drag. -->
-    <label class="size-slider">
+    <!-- A plain slider mirrors the knob, so City size works with a click or tap, not only a drag.
+         The knob is the one control screen readers and keyboards get, so this copy is hidden from both. -->
+    <label class="size-slider" aria-hidden="true">
       <span>City size</span>
-      <input type="range" min="0" max="100" step="0.1" value="50" data-size-slider />
+      <input type="range" min="0" max="100" step="0.1" value="50" tabindex="-1" data-size-slider />
     </label>
     {
       hasAudio && (
@@ -91,7 +97,10 @@ const hasAudio = audio.files.length > 0;
     const hintKnob = root.querySelector<HTMLElement>('[data-hint-knob]')!;
     const hintSwitch = root.querySelector<HTMLElement>('[data-hint-switch]')!;
     const dismiss = (hint: HTMLElement) => hint.classList.add('is-dismissed');
-    for (const type of ['pointerdown', 'keydown', 'wheel']) knob.addEventListener(type, () => dismiss(hintKnob));
+    for (const type of ['pointerdown', 'wheel']) knob.addEventListener(type, () => dismiss(hintKnob));
+    // Only keys that move the knob count as using it; Tab passing through shouldn't hide the hint.
+    const KNOB_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'];
+    knob.addEventListener('keydown', (e) => { if (KNOB_KEYS.includes(e.key)) dismiss(hintKnob); });
     sizeSlider.addEventListener('input', () => dismiss(hintKnob));
     bypass.addEventListener('click', () => dismiss(hintSwitch));
 
@@ -219,13 +228,14 @@ const hasAudio = audio.files.length > 0;
       playLabel!.textContent = on ? 'Pause demo' : 'Play demo';
     };
     play?.addEventListener('click', async () => {
-      if (!player) return;
+      if (!player || play!.getAttribute('aria-busy') === 'true') return; // ignore clicks while loading
       error.hidden = true;
       if (player.playing) {
         await player.pause();
         return setPlaying(false);
       }
       playLabel!.textContent = 'Loading…';
+      play!.setAttribute('aria-busy', 'true');
       try {
         await player.play();
         applyAudio();
@@ -235,6 +245,8 @@ const hasAudio = audio.files.length > 0;
         setPlaying(false);
         error.textContent = "The demo audio didn't load. Check your connection and try again.";
         error.hidden = false;
+      } finally {
+        play!.removeAttribute('aria-busy');
       }
     });
     document.addEventListener('visibilitychange', () => {
@@ -250,7 +262,7 @@ const hasAudio = audio.files.length > 0;
 
 <style>
   .demo { scroll-margin-top: var(--m); display: flex; flex-direction: column; gap: var(--m); margin-block: var(--xl); }
-  .demo-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--xs); }
+  .demo-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--xs); max-width: 640px; } /* same measure as the case study text */
   .demo-text .howto { margin: 0; }
   .demo-text .demo-lede { margin: 0; /* beats the case study paragraph margin */ font-size: var(--text-lg); line-height: var(--lh-lg); }
 
@@ -343,6 +355,10 @@ const hasAudio = audio.files.length > 0;
   }
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s) var(--m); }
+  .play-labels { display: grid; }
+  .play-labels > * { grid-area: 1 / 1; }
+  .play-sizer { visibility: hidden; }
+  .play[aria-busy='true'] { cursor: progress; }
   .play .icon-pause, .play[data-playing] .icon-play { display: none; }
   .play[data-playing] .icon-pause { display: block; }
 

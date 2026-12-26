@@ -1,5 +1,5 @@
 ---
-title: "Building a one-knob plugin for music producers"
+title: "Building a one‑knob plugin for music producers"
 client: "BigCity"
 years: "2026"
 role: "Design engineer (solo)"

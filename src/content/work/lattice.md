@@ -102,7 +102,10 @@ So we drew a clear line. Our pod owned the global shell, routing, and permission
 - **Organize by task, not product:** Card sorting showed people group by what they’re doing, not where it lives. We rebuilt the sidebar around core workflows: 1:1s, feedback, engagement, reviews, and goals.
 - **Show each role only what it can use:** Our pod owned permissions, so we hid tools people couldn’t access, like analytics for non-admins.
 
-Another designer on our team led the final visual design while I focused on wireframes and IA.
+<figure>
+  <img src="/work/lattice/05-ia-before-and-after.webp" alt="Map from the 2022 list of 13 nav items to the new structure: Everyone (Home, People), Workflows (1:1s, Feedback, Reviews, Goals, Engagement, Grow, Updates) and Admin (Reporting, Analytics, Directory, Settings), with Compensation added later in 2022." width="1440" height="1328" loading="lazy" decoding="async">
+  <figcaption>The information architecture, before and after.</figcaption>
+</figure>
 
 ### Making back mean back
 
@@ -143,11 +146,6 @@ A cleaner sidebar, not a rebuild, was enough to make Lattice feel simpler to nav
 </figure>
 
 The selected state mattered more than it looked. In the 2022 nav, it was a slightly lighter gray, and color-only cues disappear for colorblind users and on low-quality monitors. A bolder color would have competed with the blue reserved for clickable elements. So in my rebuild, the selected row gets three cues: a fill, a 3px bar, and semibold text. Every label on the dark rail clears WCAG AA, and you can still tell where you are in grayscale.
-
-<figure>
-  <img src="/work/lattice/05-ia-before-and-after.webp" alt="Map from the 2022 list of 13 nav items to the new structure: Everyone (Home, People), Workflows (1:1s, Feedback, Reviews, Goals, Engagement, Grow, Updates) and Admin (Reporting, Analytics, Directory, Settings), with Compensation added later in 2022." width="1440" height="1328" loading="lazy" decoding="async">
-  <figcaption>The information architecture, before and after.</figcaption>
-</figure>
 
 ## Reflection
 

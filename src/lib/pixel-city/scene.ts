@@ -59,8 +59,6 @@ export interface PixelCity {
   readonly backend: 'webgpu' | 'webgl2';
   setCitySize(value: number): void;
   setNight(value: number): void;
-  /** 0–1 audio energy, smoothed internally; gently brightens lit windows and stirs the water. */
-  setEnergy(value: number): void;
   /** Stops the animation on the current frame (the page's pause button). */
   setPaused(value: boolean): void;
   dispose(): void;
@@ -118,7 +116,6 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
 
   const uTime = uniform(0);
   const uNight = uniform(options.night ?? 0);
-  const uEnergy = uniform(0);
   const uGridW = uniform(360);
   const uSunX = uniform(230);
   const uSunR = uniform(34);
@@ -170,9 +167,8 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     const pink = mix(base, base.mul(vec3(0.5, 0.42, 0.6)), nq);
     const horizon = mix(base, col('#6F64AA'), nq);
 
-    // Audio only nudges lit windows a little brighter; it never switches windows on or off.
-    const glow = col('#FFE48C').mul(uEnergy.mul(0.12).add(1));
-    const windowLit = mix(base.mul(uEnergy.mul(0.08).add(1)), glow, nq);
+    const glow = col('#FFE48C');
+    const windowLit = mix(base, glow, nq);
     const dark = mix(col('#564D97'), col('#2F2A5E'), nq);
     const on = step(texel.r, night.mul(1.1).sub(0.12));
     const windowDusk = mix(dark, glow, on);
@@ -212,7 +208,7 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
         rip.addAssign(wave.mul(r.w));
       }
 
-      const sway = sin(gy.mul(1.7).add(uTime.mul(2.2))).mul(depth.mul(1.8).add(1.2)).mul(uEnergy.mul(0.5).add(1));
+      const sway = sin(gy.mul(1.7).add(uTime.mul(2.2))).mul(depth.mul(1.8).add(1.2));
       const dx = round(sway.add(rip.mul(3)));
       const srcX = clamp(gx.add(dx), 0, uGridW.sub(1));
       const srcY = clamp(float(HORIZON - 2).sub(floor(k.mul(1.25).add(rip.mul(1.5)))), 0, HORIZON - 1);
@@ -291,7 +287,6 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
   let nextRipple = 0;
   let lastRippleAt = { x: -99, y: -99, t: 0 };
   let disposed = false;
-  let energyTarget = 0;
 
   const redraw = () => {
     drawCity(pixels, MAX_GRID_WIDTH, layout, citySize);
@@ -374,9 +369,6 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     lastFrame = ms;
     uTime.value += dt;
     updateDolphins(uTime.value);
-    // Smooth the audio input: quick attack, slow release, so beats swell instead of flash.
-    const tau = energyTarget > uEnergy.value ? 0.06 : 0.45;
-    uEnergy.value += (energyTarget - uEnergy.value) * (1 - Math.exp(-dt / tau));
     render();
   };
   const updateRunning = () => {
@@ -426,9 +418,6 @@ async function start(container: HTMLElement, options: PixelCityOptions, forceWeb
     setPaused(value) {
       paused = value;
       updateRunning();
-    },
-    setEnergy(value) {
-      energyTarget = reducedMotion ? 0 : Math.min(1, Math.max(0, value));
     },
     dispose() {
       if (disposed) return;

@@ -226,7 +226,7 @@ const crumb = d.client.replace(/\s*\(.*\)$/, '');
   .toc a[aria-current] { color: var(--text-strong); font-weight: 700; }
 
   /* Text stays under 80 characters a line (about 73 on average at 640px); figures get the full column. */
-  .prose { flex: 1 1 560px; max-width: 960px; min-width: 0; }
+  .prose { flex: 1 1 560px; min-width: 0; } /* fills to the container edge, like the cover and footer */
   .prose > :global(*:not(figure, section)) { max-width: 640px; }
   .prose :global(h2) {
     font-size: var(--text-2xl);

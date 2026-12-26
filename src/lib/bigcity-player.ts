@@ -4,8 +4,6 @@
 export class BigCityPlayer {
   private ctx: AudioContext | null = null;
   private gains: GainNode[] = [];
-  private analyser: AnalyserNode | null = null;
-  private bins = new Uint8Array(0);
   private size = 0.5;
   private loading: Promise<void> | null = null;
 
@@ -46,16 +44,6 @@ export class BigCityPlayer {
     this.applyGains();
   }
 
-  /** 0–1 loudness of the low end (kick and bass), for driving visuals. */
-  energy(): number {
-    if (!this.analyser || !this.playing) return 0;
-    this.analyser.getByteFrequencyData(this.bins);
-    const lowBins = Math.max(1, Math.floor(this.bins.length * 0.08));
-    let sum = 0;
-    for (let i = 0; i < lowBins; i++) sum += this.bins[i];
-    return Math.min(1, Math.max(0, (sum / lowBins / 255 - 0.35) / 0.5));
-  }
-
   dispose(): void {
     void this.ctx?.close();
     this.ctx = null;
@@ -70,18 +58,12 @@ export class BigCityPlayer {
       }),
     );
 
-    this.analyser = ctx.createAnalyser();
-    this.analyser.fftSize = 512;
-    this.analyser.smoothingTimeConstant = 0.6;
-    this.bins = new Uint8Array(this.analyser.frequencyBinCount);
-    this.analyser.connect(ctx.destination);
-
     // Start every loop at the same instant so they stay sample-locked.
     const startAt = ctx.currentTime + 0.05;
     this.gains = buffers.map((buffer) => {
       const gain = ctx.createGain();
       gain.gain.value = 0;
-      gain.connect(this.analyser!);
+      gain.connect(ctx.destination);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
