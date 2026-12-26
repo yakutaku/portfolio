@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro"
+  "framework": "astro",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "jonathanday\\.vercel\\.app" }],
+      "destination": "https://www.heyjonathanday.com/:path*",
+      "permanent": true
+    }
+  ]
 }

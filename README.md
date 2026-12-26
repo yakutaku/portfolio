@@ -1,4 +1,4 @@
-# jonathanday.vercel.app
+# heyjonathanday.com
 
 [![Build](https://github.com/yakutaku/portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/yakutaku/portfolio/actions/workflows/ci.yml)
 
@@ -6,7 +6,7 @@ My design portfolio: three case studies and a playable demo of BigCity, a one-kn
 
 ![The home page: a pixel-art city skyline over water, with Jonathan Day's name and headline.](public/og.png)
 
-**Live:** https://jonathanday.vercel.app
+**Live:** https://www.heyjonathanday.com
 
 ## What's in here
 

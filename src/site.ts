@@ -3,7 +3,7 @@
 export const site = {
   name: 'Jonathan Day',
   title: 'Product designer',
-  url: 'https://jonathanday.vercel.app',
+  url: 'https://www.heyjonathanday.com',
   /** Shown in search results and link previews. */
   description: 'I design and build software that feels like an instrument',
   email: 'heyjonathanday@gmail.com',
