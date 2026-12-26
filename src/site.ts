@@ -6,7 +6,7 @@ export const site = {
   url: 'https://jonathanday.vercel.app',
   /** Shown in search results and link previews. */
   description: 'I design and build software that feels like an instrument',
-  email: 'jyday@proton.me',
+  email: 'heyjonathanday@gmail.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/-jonathanday/',
     /** Empty hides the Spotify link. */
