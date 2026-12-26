@@ -17,7 +17,7 @@ export const site = {
   home: {
     headline: 'I design and build software that feels like an instrument',
     /** Optional line beside the headline; leave empty to hide it. */
-    intro: 'Product designer for complex tools, from discovery to code and everything in between.',
+    intro: 'Product designer for complex tools, from discovery to code.',
   },
   bigcityDemo: {
     body: 'Why read more about BigCity when you can just play with it instead – try it out below!',
